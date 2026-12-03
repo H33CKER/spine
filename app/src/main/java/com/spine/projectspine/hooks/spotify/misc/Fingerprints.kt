@@ -5,6 +5,7 @@ import com.spine.projectspine.core.dexkit.Opcode
 import com.spine.projectspine.core.dexkit.findClassDirect
 import com.spine.projectspine.core.dexkit.findFieldDirect
 import com.spine.projectspine.core.dexkit.findMethodDirect
+import com.spine.projectspine.core.dexkit.findMethodListDirect
 import com.spine.projectspine.core.dexkit.fingerprint
 import com.spine.projectspine.core.dexkit.strings
 import org.luckypray.dexkit.query.enums.StringMatchType
@@ -114,4 +115,16 @@ val pendragonJsonFetchMessageListRequestFingerprint = findMethodDirect {
         }.single()
     }
     requireNotNull(result)
+}
+
+val canvasEnabledPropertyFingerprints = findMethodListDirect {
+    var result = emptyList<MethodData>()
+    withBridge { bridge ->
+        result = bridge.findMethod {
+            matcher {
+                strings("apps-music-libs-canvas:canvas_enabled")
+            }
+        }.toList()
+    }
+    result
 }
