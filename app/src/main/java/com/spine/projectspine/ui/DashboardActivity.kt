@@ -58,6 +58,16 @@ class DashboardActivity : Activity() {
                 profileView.text = "Active profile: $next (restart Spotify to apply)"
             }
         })
+        root.addView(Button(this).apply {
+            text = "Force stop Spotify"
+            setOnClickListener {
+                val ok = runCatching {
+                    val p = Runtime.getRuntime().exec(arrayOf("su", "-c", "am force-stop com.spotify.music"))
+                    p.waitFor() == 0
+                }.getOrDefault(false)
+                android.widget.Toast.makeText(this@DashboardActivity, if (ok) "Spotify force-stopped" else "Force stop failed (needs root/su)", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        })
 
         // Animation engine section
         root.addView(section("Animation Engine (Spine 0.6.0)"))
