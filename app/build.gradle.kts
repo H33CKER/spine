@@ -16,7 +16,7 @@ android {
         applicationId = "com.spine.projectspine"
         minSdk = 27
         versionCode = 1
-        versionName = "0.2.0"
+        versionName = "0.5.0"
     }
 
     buildFeatures {
