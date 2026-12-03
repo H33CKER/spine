@@ -78,4 +78,16 @@ object PerfPrefs {
     val bitmapDownsample: Boolean get() = propBool("debug.spine.bitmap_downsample") ?: bool("bitmap_downsample", defaultFor("bitmap_downsample"))
     val eventSenderNoop: Boolean get() = propBool("debug.spine.eventsender_noop") ?: bool("eventsender_noop", defaultFor("eventsender_noop"))
     val imageDedupeEnabled: Boolean get() = propBool("debug.spine.image_dedupe") ?: bool("image_dedupe", defaultFor("image_dedupe"))
+
+    // Animation engine (v0.6.0)
+    val animEngineEnabled: Boolean get() = propBool("debug.spine.anim_engine") ?: bool("anim_engine_enabled", true)
+    val animPreset: String get() = runCatching {
+        val cls = Class.forName("android.os.SystemProperties")
+        val m = cls.getMethod("get", String::class.java, String::class.java)
+        (m.invoke(null, "debug.spine.anim_preset", "") as String).ifBlank { prefs?.getString("anim_preset", "natural") ?: "natural" }
+    }.getOrDefault(prefs?.getString("anim_preset", "natural") ?: "natural")
+    val animIntensity: Float get() = propFloat("debug.spine.anim_intensity") ?: runCatching { prefs?.getFloat("anim_intensity", 1.0f) ?: 1.0f }.getOrDefault(1.0f)
+    val animSpeed: Float get() = propFloat("debug.spine.anim_speed") ?: runCatching { prefs?.getFloat("anim_speed", 1.0f) ?: 1.0f }.getOrDefault(1.0f)
+    val animSpringEnabled: Boolean get() = propBool("debug.spine.anim_spring") ?: bool("anim_spring", true)
+    fun animCategoryEnabled(key: String): Boolean = propBool("debug.spine.$key") ?: bool(key, true)
 }

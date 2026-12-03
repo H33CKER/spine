@@ -6,6 +6,7 @@ import android.graphics.Rect
 import android.os.SystemClock
 import com.spine.projectspine.core.hook.BaseHook
 import com.spine.projectspine.core.utils.Logger
+import com.spine.projectspine.hooks.spotify.misc.animation.SpineAnimationHook
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XC_MethodReplacement
 import de.robv.android.xposed.XposedBridge
@@ -33,6 +34,7 @@ fun BaseHook.reduceLag() {
     PerfPrefs.reload()
     if (PerfPrefs.canvasProbe) disableCanvasRemoteConfig()
     if (PerfPrefs.animScaleEnabled) optimizeAnimations()
+    SpineAnimationHook.install(this)
     if (PerfPrefs.rvItemAnimOff) optimizeScrolling()
     if (PerfPrefs.bitmapDownsample) reduceImageDecodeQuality()
     if (PerfPrefs.eventSenderNoop) reduceStartupOverhead()
@@ -80,30 +82,21 @@ private fun BaseHook.disableCanvasRemoteConfig() {
 
 private fun optimizeAnimations() {
     runCatching {
+        val ctx = runCatching {
+            Class.forName("android.app.ActivityThread").getMethod("currentApplication").invoke(null) as? android.app.Application
+        }.getOrNull()
+        val sysScale = if (ctx != null) {
+            android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        } else 1f
+        if (sysScale == 0f) {
+            perfLog("animation scale skipped: system animator duration scale is 0 (reduced motion)")
+            return
+        }
         val method = ValueAnimator::class.java.getDeclaredMethod("setDurationScale", Float::class.javaPrimitiveType)
         method.isAccessible = true
         method.invoke(null, PerfPrefs.animScale)
-        perfLog("animation duration scale=${PerfPrefs.animScale}")
+        perfLog("animation duration scale=${PerfPrefs.animScale} (sys=$sysScale)")
     }.onFailure { err -> perfWarn("animation scale unavailable: ${err.message}") }
-
-    // Cap long animator durations to reduce perceived lag on transitions (NPV expand/collapse, etc.).
-    // Only applies when anim scale is enabled; capped before global durationScale multiplies.
-    runCatching {
-        val maxMs = PerfPrefs.animMaxDurationMs
-        XposedHelpers.findAndHookMethod(ValueAnimator::class.java, "setDuration", Long::class.javaPrimitiveType, object : XC_MethodHook() {
-            override fun beforeHookedMethod(param: MethodHookParam) {
-                val requested = param.args[0] as? Long ?: return
-                if (requested > maxMs) param.args[0] = maxMs
-            }
-        })
-        XposedHelpers.findAndHookMethod(android.view.ViewPropertyAnimator::class.java, "setDuration", Long::class.javaPrimitiveType, object : XC_MethodHook() {
-            override fun beforeHookedMethod(param: MethodHookParam) {
-                val requested = param.args[0] as? Long ?: return
-                if (requested > maxMs) param.args[0] = maxMs
-            }
-        })
-        perfLog("animation duration cap=${maxMs}ms")
-    }.onFailure { err -> perfWarn("animation duration cap unavailable: ${err.message}") }
 }
 
 private fun BaseHook.optimizeScrolling() {
