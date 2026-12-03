@@ -93,7 +93,9 @@ object UnlockPremiumPatch {
         if (npvScrollSectionIds == null) {
             val classLoader = sections.firstNotNullOfOrNull { it }?.javaClass?.classLoader ?: return
             npvScrollSectionIds = listOfNotNull(
-                getIntConstantOrNull("com.spotify.scrollsita.v1.Section", "IMAGE_BRAND_AD_FIELD_NUMBER", classLoader)
+                getIntConstantOrNull("com.spotify.scrollsita.v1.Section", "IMAGE_BRAND_AD_FIELD_NUMBER", classLoader),
+                getIntConstantOrNull("com.spotify.scrollsita.v1.Section", "CANVAS_FIELD_NUMBER", classLoader),
+                getIntConstantOrNull("com.spotify.scrollsita.v1.Section", "VIDEO_CAROUSEL_FIELD_NUMBER", classLoader),
             )
         }
         removeSections(sections, fieldName = "sectionTypeCase_", idsToRemove = npvScrollSectionIds!!)
@@ -122,7 +124,7 @@ object UnlockPremiumPatch {
             field.isAccessible = true
             field.getInt(null)
         }.onFailure {
-            Logger.error("Failed getting field $fieldName in $className", it)
+            Logger.warn("Optional field $fieldName missing in $className: ${it.message}")
         }.getOrNull()
     }
 }
