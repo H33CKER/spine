@@ -194,7 +194,7 @@ object SpineAnimationHook {
                 }
             }
             Logger.info("SpineAnim: BottomSheetBehavior inspected hooks=$hooked")
-        }.onFailure { Logger.warn("SpineAnim: BottomSheetBehavior hook unavailable: ${it.message}") }
+        }.onFailure { Logger.info("SpineAnim: BottomSheetBehavior hook unavailable: ${it.message}") }
     }
 
     private fun installComposeEasingHook(base: BaseHook, preset: SpineAnimationEngine.Preset) {
@@ -226,6 +226,6 @@ object SpineAnimationHook {
             }
             if (hooked > 0) Logger.info("SpineAnim: Compose easing classes found=$hooked (observation only, no override)")
             else Logger.info("SpineAnim: Compose easing classes not found (likely obfuscated)")
-        }.onFailure { Logger.warn("SpineAnim: Compose easing hook unavailable: ${it.message}") }
+        }.onFailure { Logger.info("SpineAnim: Compose easing hook unavailable: ${it.message}") }
     }
 }

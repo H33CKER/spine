@@ -41,7 +41,8 @@ object PerfPrefs {
 
     private fun defaultFor(key: String): Boolean = when (profile.lowercase()) {
         "performance" -> when (key) {
-            "anim_scale_enabled", "rv_item_anim_off", "canvas_probe", "diagnostics" -> true
+            "anim_scale_enabled", "rv_item_anim_off", "canvas_probe" -> true
+            "diagnostics" -> false
             "image_dedupe" -> false
             "bitmap_downsample", "eventsender_noop" -> false // keep quality/reliability defaults
             else -> false
@@ -54,7 +55,8 @@ object PerfPrefs {
             else -> false
         }
         else -> when (key) { // balanced
-            "anim_scale_enabled", "rv_item_anim_off", "canvas_probe", "diagnostics" -> true
+            "anim_scale_enabled", "rv_item_anim_off", "canvas_probe" -> true
+            "diagnostics" -> false
             "image_dedupe" -> false
             "bitmap_downsample", "eventsender_noop" -> false
             else -> false
@@ -90,4 +92,6 @@ object PerfPrefs {
     val animSpeed: Float get() = propFloat("debug.spine.anim_speed") ?: runCatching { prefs?.getFloat("anim_speed", 1.0f) ?: 1.0f }.getOrDefault(1.0f)
     val animSpringEnabled: Boolean get() = propBool("debug.spine.anim_spring") ?: bool("anim_spring", true)
     fun animCategoryEnabled(key: String): Boolean = propBool("debug.spine.$key") ?: bool(key, true)
+
+    val suppressSpotifyLogs: Boolean get() = propBool("debug.spine.suppress_logs") ?: bool("suppress_spotify_logs", true)
 }

@@ -184,7 +184,7 @@ abstract class BaseHook(private val app: Application, protected val lpparam: Loa
             try {
                 findFunc().also { Logger.info("$key matches: ${serializer(it)}") }
             } catch (e: Exception) {
-                Logger.warn("Fingerprint $key not found")
+                Logger.info("Fingerprint $key not found")
                 null
             }
         }
@@ -201,7 +201,7 @@ abstract class BaseHook(private val app: Application, protected val lpparam: Loa
                     Logger.info("$key matches: ${result.joinToString { serializer(it) }}")
                 }
             } catch (e: Exception) {
-                Logger.warn("Fingerprint $key not found")
+                Logger.info("Fingerprint $key not found")
                 emptyList()
             }
         }

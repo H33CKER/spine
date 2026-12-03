@@ -32,6 +32,8 @@ private inline fun perfWarn(msg: String) {
 
 fun BaseHook.reduceLag() {
     PerfPrefs.reload()
+    Logger.enabled = PerfPrefs.diagnosticsEnabled
+    if (PerfPrefs.suppressSpotifyLogs) suppressSpotifyLogs()
     if (PerfPrefs.canvasProbe) disableCanvasRemoteConfig()
     if (PerfPrefs.animScaleEnabled) optimizeAnimations()
     SpineAnimationHook.install(this)
@@ -178,6 +180,34 @@ private fun BaseHook.reduceStartupOverhead() {
     }
 }
 
+
+private fun BaseHook.suppressSpotifyLogs() {
+    runCatching {
+        val logCls = Class.forName("android.util.Log")
+        val suppress = object : XC_MethodReplacement() {
+            override fun replaceHookedMethod(param: MethodHookParam): Any? {
+                val tag = param.args.getOrNull(0) as? String
+                if (tag == "ProjectSpine") return XposedBridge.invokeOriginalMethod(param.method, param.thisObject, param.args)
+                return 0
+            }
+        }
+        listOf("v", "d", "i").forEach { name ->
+            runCatching { XposedHelpers.findAndHookMethod(logCls, name, String::class.java, String::class.java, suppress) }
+            runCatching { XposedHelpers.findAndHookMethod(logCls, name, String::class.java, String::class.java, Throwable::class.java, suppress) }
+        }
+        runCatching {
+            XposedHelpers.findAndHookMethod(logCls, "println", Int::class.javaPrimitiveType, String::class.java, String::class.java, object : XC_MethodHook() {
+                override fun beforeHookedMethod(param: MethodHookParam) {
+                    val tag = param.args.getOrNull(1) as? String
+                    if (tag == "ProjectSpine") return
+                    val priority = param.args.getOrNull(0) as? Int ?: return
+                    if (priority <= 4) param.result = 0 // VERBOSE/DEBUG/INFO
+                }
+            })
+        }
+        perfLog("Spotify verbose/debug/info log suppression installed")
+    }.onFailure { err -> perfWarn("Spotify log suppression failed: ${err.message}") }
+}
 
 private fun instrumentPlayback() {
     runCatching {

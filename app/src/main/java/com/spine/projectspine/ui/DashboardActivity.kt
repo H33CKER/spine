@@ -112,12 +112,14 @@ class DashboardActivity : Activity() {
         })
 
         root.addView(section("Performance optimizations"))
+        root.addView(toggle("Diagnostics logs", "diagnostics", false, "Module Perf:/SpineAnim info logs. Off by default to reduce noise."))
         root.addView(toggle("Animation scale (ValueAnimator durationScale)", "anim_scale_enabled", true, "Global ValueAnimator scale by profile; complements engine."))
         root.addView(toggle("RecyclerView itemAnimator off", "rv_item_anim_off", true, "Best-effort; Spotify is mostly Compose."))
         root.addView(toggle("Canvas remote-config probe", "canvas_probe", true, "Safe probe; no hookable boolean getter found on 9.2.4.2659."))
         root.addView(toggle("Image dedupe (unverified)", "image_dedupe", false, "EncoreImageView.setSource dedupe; not proven on playlist scroll."))
         root.addView(toggle("Global Bitmap downsample (quality loss)", "bitmap_downsample", false, "Disabled by default."))
         root.addView(toggle("EventSender no-op (risky/limited)", "eventsender_noop", false, "Disabled by default."))
+        root.addView(toggle("Suppress Spotify verbose/debug/info logs", "suppress_spotify_logs", true, "Reduces logcat noise from Spotify; keeps warnings/errors."))
 
         root.addView(section("Known status (honest)"))
         root.addView(body("• Compose animations: mostly obfuscated; engine hooks framework Animator/ViewPropertyAnimator/Transition APIs and observes Compose easing classes where visible. Not all Compose animations are replaced."))
