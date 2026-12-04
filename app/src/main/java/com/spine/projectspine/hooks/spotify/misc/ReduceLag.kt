@@ -210,7 +210,7 @@ private fun BaseHook.replaceSpotifyUiWithSpine() {
             hooked++
         }
     }
-    // Fallback: catch launcher/main activity by intent
+    // Fallback: catch any Spotify UI activity and replace with Spine UI.
     runCatching {
         XposedHelpers.findAndHookMethod(android.app.Activity::class.java, "onCreate", android.os.Bundle::class.java, object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
@@ -218,14 +218,13 @@ private fun BaseHook.replaceSpotifyUiWithSpine() {
                 val act = param.thisObject as? android.app.Activity ?: return
                 val pkg = act.packageName ?: return
                 if (pkg != "com.spotify.music") return
-                val intent = act.intent ?: return
-                val isLauncher = intent.action == android.content.Intent.ACTION_MAIN &&
-                    intent.hasCategory(android.content.Intent.CATEGORY_LAUNCHER)
-                if (!isLauncher) return
                 if (act.intent?.getBooleanExtra("spine_replaced", false) == true) return
+                val name = act.javaClass.name
+                // Don't redirect internal non-UI/service-related activities if any; keep it broad for UI.
+                if (name.contains("Service") || name.contains("Receiver")) return
                 runCatching {
                     val i = android.content.Intent().setClassName("com.spine.projectspine", "com.spine.projectspine.ui.SpinePlayerActivity")
-                    i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
                     i.putExtra("spine_replaced", true)
                     act.startActivity(i)
                     act.finish()
