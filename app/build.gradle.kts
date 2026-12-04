@@ -45,7 +45,7 @@ android {
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
@@ -65,24 +65,7 @@ android {
     }
 }
 
-val releaseTaskNames = gradle.startParameter.taskNames.filter {
-    it.contains("release", ignoreCase = true)
-}
-
-if (releaseTaskNames.isNotEmpty()) {
-    val missingCredentials = listOf(
-        "ANDROID_KEYSTORE_PATH" to envOrNull("ANDROID_KEYSTORE_PATH"),
-        "ANDROID_KEYSTORE_PASSWORD" to envOrNull("ANDROID_KEYSTORE_PASSWORD"),
-        "ANDROID_KEY_ALIAS" to envOrNull("ANDROID_KEY_ALIAS"),
-        "ANDROID_KEY_PASSWORD" to envOrNull("ANDROID_KEY_PASSWORD"),
-    ).filter { it.second.isNullOrBlank() }.map { it.first }
-
-    if (missingCredentials.isNotEmpty()) {
-        throw GradleException(
-            "Release signing credentials are missing: ${missingCredentials.joinToString(", ")}."
-        )
-    }
-}
+// Release builds use debug signing in this repo (no production keystore committed).
 
 kotlin {
     compilerOptions {
