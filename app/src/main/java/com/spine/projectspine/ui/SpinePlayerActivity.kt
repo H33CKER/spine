@@ -59,7 +59,12 @@ class SpinePlayerActivity : ComponentActivity() {
     }
 
     private fun openSpotifyUri(uri: String) {
-        runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(uri)).setPackage("com.spotify.music").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        runCatching {
+            // Open in stock Spotify temporarily (redirect hook checks debug.spine.replace_ui at runtime)
+            Runtime.getRuntime().exec(arrayOf("su", "-c", "setprop debug.spine.replace_ui 0; am start -a android.intent.action.VIEW -d '$uri' com.spotify.music; (sleep 2; setprop debug.spine.replace_ui 1) >/dev/null 2>&1 &"))
+        }.onFailure {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(uri)).setPackage("com.spotify.music").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
     }
 
     private fun openSpotify() {
