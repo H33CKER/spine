@@ -4,7 +4,6 @@ import org.gradle.api.GradleException
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
-    alias(libs.plugins.kotlin.compose)
 }
 
 fun envOrNull(name: String): String? = System.getenv(name)?.takeIf { it.isNotBlank() }
@@ -22,7 +21,6 @@ android {
 
     buildFeatures {
         buildConfig = true
-        compose = true
     }
 
     signingConfigs {
@@ -103,12 +101,4 @@ dependencies {
     implementation(libs.flatbuffers.java)
     compileOnly(libs.xposed)
     compileOnly(project(":stub"))
-
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.ui)
-    implementation(libs.compose.ui.tooling.preview)
-    implementation(libs.compose.material3)
-    implementation(libs.compose.material.icons)
-    implementation(libs.activity.compose)
-    implementation(libs.lifecycle.runtime.ktx)
 }

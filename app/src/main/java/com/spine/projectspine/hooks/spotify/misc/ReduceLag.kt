@@ -34,7 +34,6 @@ fun BaseHook.reduceLag() {
     PerfPrefs.reload()
     Logger.enabled = PerfPrefs.diagnosticsEnabled
     if (PerfPrefs.suppressSpotifyLogs) suppressSpotifyLogs()
-    if (PerfPrefs.replaceSpotifyUi) replaceSpotifyUiWithSpine()
     if (PerfPrefs.canvasProbe) disableCanvasRemoteConfig()
     if (PerfPrefs.animScaleEnabled) optimizeAnimations()
     SpineAnimationHook.install(this)
@@ -181,60 +180,6 @@ private fun BaseHook.reduceStartupOverhead() {
     }
 }
 
-
-private fun BaseHook.replaceSpotifyUiWithSpine() {
-    val candidates = listOf(
-        "com.spotify.music.MainActivity",
-        "com.spotify.music.SpotifyMainActivity",
-        "com.spotify.startup.app.MainActivity"
-    )
-    var hooked = 0
-    val redirect = object : XC_MethodHook() {
-        override fun afterHookedMethod(param: MethodHookParam) {
-            if (!PerfPrefs.replaceSpotifyUi) return
-            val act = param.thisObject as? android.app.Activity ?: return
-            if (act.intent?.getBooleanExtra("spine_replaced", false) == true) return
-            runCatching {
-                val i = android.content.Intent().setClassName("com.spine.projectspine", "com.spine.projectspine.ui.SpinePlayerActivity")
-                i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                i.putExtra("spine_replaced", true)
-                act.startActivity(i)
-                act.finish()
-            }.onFailure { err -> Logger.warn("SpineUI: redirect failed: ${err.message}") }
-        }
-    }
-    candidates.forEach { name ->
-        runCatching {
-            val cls = XposedHelpers.findClass(name, classLoader)
-            XposedHelpers.findAndHookMethod(cls, "onCreate", android.os.Bundle::class.java, redirect)
-            hooked++
-        }
-    }
-    // Fallback: catch any Spotify UI activity and replace with Spine UI.
-    runCatching {
-        XposedHelpers.findAndHookMethod(android.app.Activity::class.java, "onCreate", android.os.Bundle::class.java, object : XC_MethodHook() {
-            override fun afterHookedMethod(param: MethodHookParam) {
-                if (!PerfPrefs.replaceSpotifyUi) return
-                val act = param.thisObject as? android.app.Activity ?: return
-                val pkg = act.packageName ?: return
-                if (pkg != "com.spotify.music") return
-                if (act.intent?.getBooleanExtra("spine_replaced", false) == true) return
-                val name = act.javaClass.name
-                // Don't redirect internal non-UI/service-related activities if any; keep it broad for UI.
-                if (name.contains("Service") || name.contains("Receiver")) return
-                runCatching {
-                    val i = android.content.Intent().setClassName("com.spine.projectspine", "com.spine.projectspine.ui.SpinePlayerActivity")
-                    i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                    i.putExtra("spine_replaced", true)
-                    act.startActivity(i)
-                    act.finish()
-                }.onFailure { err -> Logger.warn("SpineUI: redirect failed: ${err.message}") }
-            }
-        })
-        hooked++
-    }
-    if (hooked > 0) perfLog("SpineUI: redirect installed hooked=$hooked") else Logger.warn("SpineUI: no MainActivity class hooked")
-}
 
 private fun BaseHook.suppressSpotifyLogs() {
     runCatching {

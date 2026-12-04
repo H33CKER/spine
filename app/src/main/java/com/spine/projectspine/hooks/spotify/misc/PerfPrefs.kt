@@ -94,5 +94,4 @@ object PerfPrefs {
     fun animCategoryEnabled(key: String): Boolean = propBool("debug.spine.$key") ?: bool(key, true)
 
     val suppressSpotifyLogs: Boolean get() = propBool("debug.spine.suppress_logs") ?: bool("suppress_spotify_logs", true)
-    val replaceSpotifyUi: Boolean get() = propBool("debug.spine.replace_ui") ?: bool("replace_spotify_ui", true)
 }

@@ -68,23 +68,7 @@ class DashboardActivity : Activity() {
                 android.widget.Toast.makeText(this@DashboardActivity, if (ok) "Spotify force-stopped" else "Force stop failed (needs root/su)", android.widget.Toast.LENGTH_SHORT).show()
             }
         })
-        root.addView(Button(this).apply {
-            text = "Open Spine Player (Material 3 Compose UI)"
-            setOnClickListener {
-                runCatching {
-                    startActivity(android.content.Intent(this@DashboardActivity, SpinePlayerActivity::class.java))
-                }.onFailure {
-                    android.widget.Toast.makeText(this@DashboardActivity, "Failed to open: ${it.message}", android.widget.Toast.LENGTH_SHORT).show()
-                }
-            }
-        })
-        root.addView(toggle("Replace Spotify UI with Spine Player", "replace_spotify_ui", true, "When Spotify opens, redirect MainActivity to Spine Player UI (fail-safe, toggleable)."))
-        root.addView(Button(this).apply {
-            text = "Grant notification access (for song/album metadata)"
-            setOnClickListener {
-                runCatching { startActivity(android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) }
-            }
-        })
+
 
         // Animation engine section
         root.addView(section("Animation Engine (Spine 0.6.0)"))
