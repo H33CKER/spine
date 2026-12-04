@@ -20,6 +20,12 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.SpinePlayerActivity"
+            android:exported="true"
+            android:label="Spine Player"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
         <meta-data
             android:name="xposedmodule"
             android:value="true" />

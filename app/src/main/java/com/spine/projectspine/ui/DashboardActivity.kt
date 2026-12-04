@@ -68,6 +68,16 @@ class DashboardActivity : Activity() {
                 android.widget.Toast.makeText(this@DashboardActivity, if (ok) "Spotify force-stopped" else "Force stop failed (needs root/su)", android.widget.Toast.LENGTH_SHORT).show()
             }
         })
+        root.addView(Button(this).apply {
+            text = "Open Spine Player (Material 3 Compose UI)"
+            setOnClickListener {
+                runCatching {
+                    startActivity(android.content.Intent(this@DashboardActivity, SpinePlayerActivity::class.java))
+                }.onFailure {
+                    android.widget.Toast.makeText(this@DashboardActivity, "Failed to open: ${it.message}", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        })
 
         // Animation engine section
         root.addView(section("Animation Engine (Spine 0.6.0)"))
