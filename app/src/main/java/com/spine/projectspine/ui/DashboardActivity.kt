@@ -78,6 +78,7 @@ class DashboardActivity : Activity() {
                 }
             }
         })
+        root.addView(toggle("Replace Spotify UI with Spine Player", "replace_spotify_ui", true, "When Spotify opens, redirect MainActivity to Spine Player UI (fail-safe, toggleable)."))
 
         // Animation engine section
         root.addView(section("Animation Engine (Spine 0.6.0)"))

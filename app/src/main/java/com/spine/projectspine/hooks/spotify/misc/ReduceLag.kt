@@ -34,6 +34,7 @@ fun BaseHook.reduceLag() {
     PerfPrefs.reload()
     Logger.enabled = PerfPrefs.diagnosticsEnabled
     if (PerfPrefs.suppressSpotifyLogs) suppressSpotifyLogs()
+    if (PerfPrefs.replaceSpotifyUi) replaceSpotifyUiWithSpine()
     if (PerfPrefs.canvasProbe) disableCanvasRemoteConfig()
     if (PerfPrefs.animScaleEnabled) optimizeAnimations()
     SpineAnimationHook.install(this)
@@ -180,6 +181,26 @@ private fun BaseHook.reduceStartupOverhead() {
     }
 }
 
+
+private fun BaseHook.replaceSpotifyUiWithSpine() {
+    runCatching {
+        val main = XposedHelpers.findClass("com.spotify.music.MainActivity", classLoader)
+        XposedHelpers.findAndHookMethod(main, "onCreate", android.os.Bundle::class.java, object : XC_MethodHook() {
+            override fun afterHookedMethod(param: MethodHookParam) {
+                val act = param.thisObject as? android.app.Activity ?: return
+                if (act.intent?.getBooleanExtra("spine_replaced", false) == true) return
+                runCatching {
+                    val i = android.content.Intent().setClassName("com.spine.projectspine", "com.spine.projectspine.ui.SpinePlayerActivity")
+                    i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    i.putExtra("spine_replaced", true)
+                    act.startActivity(i)
+                    act.finish()
+                }.onFailure { err -> Logger.warn("SpineUI: redirect failed: ${err.message}") }
+            }
+        })
+        perfLog("SpineUI: MainActivity redirect installed")
+    }.onFailure { err -> Logger.warn("SpineUI: redirect unavailable: ${err.message}") }
+}
 
 private fun BaseHook.suppressSpotifyLogs() {
     runCatching {
